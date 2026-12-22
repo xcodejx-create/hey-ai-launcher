@@ -1,4 +1,4 @@
-# 헤이 AI
+# 모여봐 AI
 
 음성·텍스트로 개인 AI(ChatGPT · Gemini · Claude · Pickle AI 등)를 바로 불러 실행하는 개인용 런처입니다.
 

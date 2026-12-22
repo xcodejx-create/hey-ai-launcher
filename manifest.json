@@ -1,6 +1,6 @@
 {
-  "name": "헤이 AI",
-  "short_name": "헤이 AI",
+  "name": "모여봐 AI",
+  "short_name": "모여봐 AI",
   "description": "음성·텍스트 개인 AI 호출 런처",
   "lang": "ko",
   "start_url": "./",
