@@ -670,7 +670,7 @@ const DEFAULT_AIS = [
   { id: "gpt", name: "ChatGPT", desc: "GPT 실행", icon: "G", bg: "linear-gradient(135deg,#10b981,#059669)", url: "https://chatgpt.com/", aliases: ["gpt","chatgpt","챗지피티","챗gpt","지피티","쥐피티"] },
   { id: "gemini", name: "Gemini", desc: "제미나이 실행", icon: "✦", bg: "linear-gradient(135deg,#38bdf8,#6366f1)", url: "https://gemini.google.com/app", aliases: ["gemini","제미나이","제미니","잼미니"] },
   { id: "claude", name: "Claude", desc: "클로드 실행", icon: "C", bg: "linear-gradient(135deg,#fb923c,#e11d48)", url: "https://claude.ai/", aliases: ["claude","클로드","끌로드"] },
-  { id: "pickle", name: "Pickle AI", desc: "피클 앱 바로 열기", icon: "ㅇ", bg: "linear-gradient(135deg,#a78bfa,#7c3aed)", url: "intent://#Intent;package=com.pickle.client;S.browser_fallback_url=https%3A%2F%2Fpickle.com%2Fko;end", aliases: ["pickle","피클","워니"] },
+  { id: "pickle", name: "Pickle AI", desc: "피클 앱 바로 열기", icon: "ㅇ", bg: "linear-gradient(135deg,#a78bfa,#7c3aed)", url: "intent://#Intent;scheme=pickle;package=com.pickle.client;end", aliases: ["pickle","피클","워니"] },
   { id: "muse", name: "Muse", desc: "주소 설정 필요", icon: "M", bg: "linear-gradient(135deg,#ec4899,#f43f5e)", url: "", aliases: ["muse","뮤즈"] }
 ];
 
@@ -716,6 +716,15 @@ function pushHist(aiName, rawCmd, prompt) {
 }
 
 let ais = loadAis();
+// 이전 버전에서 소개 웹 주소나 scheme 없는 intent가 저장돼 있으면 앱 직접 실행 주소로 자동 갱신
+(function migratePickleUrl() {
+  const p = ais.find(a => a.id === "pickle");
+  if (p && (!p.url || /pickle\.com/i.test(p.url) || !/scheme=pickle/i.test(p.url))) {
+    p.url = "intent://#Intent;scheme=pickle;package=com.pickle.client;end";
+    p.desc = "피클 앱 바로 열기";
+    saveAis(ais);
+  }
+})();
 let opts = loadOpts();
 let recognition = null;
 let isListening = false;
@@ -849,12 +858,12 @@ async function launchAi(ai, rawCmd, prompt) {
   speak(`${ai.name} 열게요`);
 
   const targetUrl = ai.url.trim();
+  if (/^(intent|pickle):/i.test(targetUrl)) {
+    window.location.href = targetUrl;
+    return;
+  }
   setTimeout(() => {
-    if (/^(intent|pickle):/i.test(targetUrl)) {
-      window.location.href = targetUrl;
-    } else {
-      window.open(targetUrl, "_blank", "noopener") || (window.location.href = targetUrl);
-    }
+    window.open(targetUrl, "_blank", "noopener") || (window.location.href = targetUrl);
   }, copied ? 450 : 280);
 }
 
