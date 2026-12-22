@@ -768,6 +768,8 @@ function renderGrid() {
   aiGrid.innerHTML = ais.map(a => {
     const ready = isValidUrl(a.url);
     const shortUrl = /^intent:/i.test(a.url || "") ? "앱 바로 열기" : (a.url || "").replace(/^https?:\/\//,"").split("/")[0];
+    const wakeList = (a.aliases || []).filter(Boolean).slice(0, 3);
+    const wakeText = wakeList.length ? `“${wakeList.join("”, “")}”` : `“${a.name}”`;
     return `
       <button class="ai-card" data-id="${esc(a.id)}">
         <div class="ai-top">
@@ -776,7 +778,7 @@ function renderGrid() {
         </div>
         <div>
           <div class="ai-name">${esc(a.name)}</div>
-          <div class="ai-desc">${esc(ready ? (a.desc && a.desc !== "주소 설정 필요" ? a.desc : shortUrl) : "설정에서 주소 입력")}</div>
+          <div class="ai-desc">${esc(ready ? `호출: ${wakeText}` : `설정에서 주소 입력 (${shortUrl || "미설정"})`)}</div>
         </div>
       </button>
     `;
@@ -816,19 +818,24 @@ function parseCommand(text) {
   const low = raw.toLowerCase();
   const compact = low.replace(/\s+/g, "");
 
+  // 모든 모델의 호출어를 긴 것부터 비교해서 더 정확한 이름 우선 매칭
+  const candidates = [];
   for (const a of ais) {
     const keys = [a.name.toLowerCase(), ...(a.aliases || []).map(k => String(k).toLowerCase())];
     for (const k of keys) {
       const kc = k.replace(/\s+/g, "");
-      if (!kc) continue;
-      if (compact.includes(kc)) {
-        // Extract trailing question/prompt after the AI name and common particles/verbs
-        const escaped = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        let prompt = raw.replace(new RegExp(escaped, "i"), "").trim();
-        prompt = prompt.replace(/^(한테|에게|로|으로|야|아)?\s*(실행해|실행|열어줘|열어|켜줘|켜|불러줘|부르기)?\s*/, "").trim();
-        prompt = prompt.replace(/\s*(실행해줘|실행해|열어줘|열어|켜줘|켜)\s*$/i, "").trim();
-        return { ai: a, prompt };
-      }
+      if (kc) candidates.push({ ai: a, k, kc });
+    }
+  }
+  candidates.sort((x, y) => y.kc.length - x.kc.length);
+
+  for (const { ai: a, k, kc } of candidates) {
+    if (compact.includes(kc)) {
+      const escaped = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      let prompt = raw.replace(new RegExp(escaped, "i"), "").trim();
+      prompt = prompt.replace(/^(한테|에게|로|으로|야|아)?\s*(실행해|실행|열어줘|열어|켜줘|켜|불러줘|부르기)?\s*/, "").trim();
+      prompt = prompt.replace(/\s*(실행해줘|실행해|열어줘|열어|켜줘|켜)\s*$/i, "").trim();
+      return { ai: a, prompt };
     }
   }
   return { ai: null, prompt: "" };
@@ -977,9 +984,19 @@ function openSettingsSheet() {
   optCopy.checked = opts.copy;
   optSpeak.checked = opts.speak;
   urlFields.innerHTML = ais.map((a, idx) => `
-    <div class="field">
-      <label for="url_${idx}">${esc(a.name)} 실행 주소</label>
-      <input id="url_${idx}" data-idx="${idx}" value="${esc(a.url || "")}" placeholder="https://...">
+    <div style="padding:12px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(255,255,255,.03);margin-bottom:10px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <span style="width:24px;height:24px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:${esc(a.bg)};color:#fff;">${esc(a.icon || a.name[0] || "A")}</span>
+        <strong style="font-size:14px;">${esc(a.name)}</strong>
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label for="alias_${idx}">호출어 (쉼표로 구분)</label>
+        <input id="alias_${idx}" data-alias-idx="${idx}" value="${esc((a.aliases || []).join(", "))}" placeholder="예: 워니, 비서, 피클">
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label for="url_${idx}">실행 주소</label>
+        <input id="url_${idx}" data-url-idx="${idx}" value="${esc(a.url || "")}" placeholder="https://...">
+      </div>
     </div>
   `).join("");
   settingsBackdrop.classList.add("open");
@@ -993,14 +1010,19 @@ settingsBackdrop.addEventListener("click", (e) => { if (e.target === settingsBac
 document.getElementById("saveSettings").addEventListener("click", () => {
   opts = { copy: optCopy.checked, speak: optSpeak.checked };
   saveOpts(opts);
-  urlFields.querySelectorAll("input[data-idx]").forEach(inp => {
-    const i = Number(inp.dataset.idx);
+  urlFields.querySelectorAll("input[data-url-idx]").forEach(inp => {
+    const i = Number(inp.dataset.urlIdx);
     ais[i].url = inp.value.trim();
+  });
+  urlFields.querySelectorAll("input[data-alias-idx]").forEach(inp => {
+    const i = Number(inp.dataset.aliasIdx);
+    const list = inp.value.split(",").map(s => s.trim()).filter(Boolean);
+    ais[i].aliases = list.length ? list : [ais[i].name.toLowerCase()];
   });
   saveAis(ais);
   renderGrid();
   closeSettingsSheet();
-  toast("설정을 저장했어요");
+  toast("호출어와 설정을 저장했어요");
 });
 
 document.getElementById("resetDefaults").addEventListener("click", () => {
