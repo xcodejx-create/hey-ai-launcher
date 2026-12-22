@@ -1071,6 +1071,9 @@ document.getElementById("confirmAdd").addEventListener("click", () => {
 
 renderGrid();
 renderHistory();
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
 </script>
 </body>
 </html>
