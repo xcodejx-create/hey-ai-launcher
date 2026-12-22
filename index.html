@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090d16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="헤이 AI">
+<title>헤이 AI · 개인 AI 런처</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #080c15;
+    --surface: rgba(20, 27, 45, 0.72);
+    --surface-strong: rgba(25, 34, 56, 0.92);
+    --line: rgba(148, 163, 184, 0.16);
+    --line-bright: rgba(125, 211, 252, 0.32);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --dim: #64748b;
+    --mint: #5eead4;
+    --emerald: #34d399;
+    --sky: #38bdf8;
+    --violet: #a78bfa;
+    --coral: #fb7185;
+    --amber: #fbbf24;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+
+  body::before, body::after {
+    content: "";
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(84px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.42;
+  }
+  body::before {
+    width: 340px; height: 340px;
+    top: -120px; left: -80px;
+    background: radial-gradient(circle, #0ea5e9, transparent 68%);
+  }
+  body::after {
+    width: 360px; height: 360px;
+    bottom: -140px; right: -90px;
+    background: radial-gradient(circle, #6d28d9, transparent 68%);
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: calc(18px + env(safe-area-inset-top)) 18px calc(36px + env(safe-area-inset-bottom));
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-orb {
+    width: 36px; height: 36px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #34d399 0%, #38bdf8 55%, #818cf8 100%);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
+    font-size: 18px;
+  }
+  .brand {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+  .subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .icon-btn {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 17px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .icon-btn:active { transform: scale(0.94); }
+
+  /* Hero Card */
+  .hero {
+    position: relative;
+    background: linear-gradient(160deg, rgba(30, 41, 69, 0.85), rgba(15, 23, 42, 0.88));
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    padding: 26px 18px 20px;
+    text-align: center;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: 28px;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(94, 234, 212, 0.35), transparent 40%, rgba(167, 139, 250, 0.25));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .mic-stage {
+    position: relative;
+    width: 132px;
+    height: 132px;
+    margin: 0 auto 14px;
+    display: grid;
+    place-items: center;
+  }
+  .ring {
+    position: absolute;
+    inset: 10px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(94, 234, 212, 0.22);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .listening .ring {
+    animation: pulse 1.8s ease-out infinite;
+    border-color: rgba(251, 113, 133, 0.55);
+  }
+  .listening .ring:nth-child(2) { animation-delay: 0.6s; }
+  .listening .ring:nth-child(3) { animation-delay: 1.2s; }
+
+  @keyframes pulse {
+    0% { transform: scale(0.85); opacity: 0.85; }
+    100% { transform: scale(1.42); opacity: 0; }
+  }
+
+  .mic {
+    position: relative;
+    z-index: 2;
+    width: 88px; height: 88px;
+    border: 0;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #5eead4, #10b981 60%, #0ea5e9);
+    color: #042f2e;
+    font-size: 32px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4), inset 0 2px 6px rgba(255, 255, 255, 0.4);
+    transition: transform 0.16s ease, box-shadow 0.2s ease;
+  }
+  .mic:active { transform: scale(0.93); }
+  .listening .mic {
+    background: linear-gradient(145deg, #fda4af, #fb7185 55%, #f97316);
+    color: #4c0519;
+    box-shadow: 0 10px 34px rgba(251, 113, 133, 0.5), inset 0 2px 6px rgba(255, 255, 255, 0.35);
+  }
+
+  .status {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    min-height: 22px;
+  }
+  .heard {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+    min-height: 20px;
+    line-height: 1.45;
+  }
+
+  .wave {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    height: 18px;
+    margin-top: 10px;
+    opacity: 0.28;
+    transition: opacity 0.2s ease;
+  }
+  .listening .wave { opacity: 1; }
+  .wave i {
+    display: block;
+    width: 3px;
+    height: 5px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, var(--mint), var(--sky));
+  }
+  .listening .wave i {
+    background: linear-gradient(180deg, #fda4af, #fbbf24);
+    animation: bars 0.9s ease-in-out infinite;
+  }
+  .wave i:nth-child(2) { animation-delay: 0.1s; }
+  .wave i:nth-child(3) { animation-delay: 0.22s; }
+  .wave i:nth-child(4) { animation-delay: 0.34s; }
+  .wave i:nth-child(5) { animation-delay: 0.18s; }
+  .wave i:nth-child(6) { animation-delay: 0.05s; }
+  .wave i:nth-child(7) { animation-delay: 0.28s; }
+  @keyframes bars {
+    0%, 100% { height: 5px; }
+    50% { height: 18px; }
+  }
+
+  /* Text Command Box */
+  .cmd-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    background: rgba(8, 12, 21, 0.65);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 6px;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .cmd-form:focus-within {
+    border-color: var(--line-bright);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+  }
+  .cmd-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    padding: 10px 12px;
+    outline: none;
+  }
+  .cmd-input::placeholder { color: var(--dim); }
+  .cmd-send {
+    flex: 0 0 auto;
+    border: 0;
+    border-radius: 12px;
+    padding: 0 16px;
+    min-height: 40px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #06211e;
+    background: linear-gradient(135deg, var(--mint), var(--sky));
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .cmd-send:active { transform: scale(0.95); }
+
+  .hint-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .pill {
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.04);
+    color: #cbd5e1;
+    font-size: 11.5px;
+    padding: 5px 10px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .pill:active { background: rgba(94, 234, 212, 0.16); border-color: rgba(94, 234, 212, 0.4); }
+
+  /* Section Header */
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 22px 2px 10px;
+  }
+  .section-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+  .section-action {
+    border: 0;
+    background: transparent;
+    color: var(--mint);
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    padding: 4px 6px;
+  }
+
+  /* AI Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .ai-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 92px;
+    padding: 14px;
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    backdrop-filter: blur(14px);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+  }
+  .ai-card:active {
+    transform: scale(0.96);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+  .ai-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  }
+  .ai-badge {
+    width: 34px; height: 34px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    font-weight: 800;
+    color: white;
+  }
+  .ai-state {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 3px 7px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .ai-state.unset { color: var(--amber); background: rgba(251, 191, 36, 0.12); }
+  .ai-name {
+    font-size: 15.5px;
+    font-weight: 750;
+    margin-top: 10px;
+    letter-spacing: -0.3px;
+  }
+  .ai-desc {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Recent List */
+  .recent-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .recent-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .recent-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #cbd5e1;
+  }
+  .recent-meta {
+    flex: 0 0 auto;
+    font-size: 11px;
+    color: var(--dim);
+  }
+
+  .empty {
+    font-size: 12px;
+    color: var(--dim);
+    text-align: center;
+    padding: 14px;
+    border: 1px dashed var(--line);
+    border-radius: 14px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 16px);
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid var(--line-bright);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 40;
+    max-width: 90vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* Modal Sheet */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 7, 14, 0.72);
+    backdrop-filter: blur(8px);
+    z-index: 30;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .backdrop.open { display: flex; }
+  .sheet {
+    width: 100%;
+    max-width: 480px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: #101828;
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 26px 26px 0 0;
+    padding: 18px 18px calc(24px + env(safe-area-inset-bottom));
+    box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.6);
+  }
+  .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .sheet-title { font-size: 17px; font-weight: 800; }
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+  .field input {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: #090e1a;
+    color: var(--text);
+    font-size: 13.5px;
+    outline: none;
+  }
+  .field input:focus { border-color: var(--line-bright); }
+  .sheet-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .btn-primary, .btn-soft {
+    flex: 1;
+    min-height: 44px;
+    border-radius: 13px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-primary {
+    border: 0;
+    background: linear-gradient(135deg, var(--mint), var(--sky));
+    color: #052e2b;
+  }
+  .btn-soft {
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+  }
+  .divider { height: 1px; background: var(--line); margin: 16px 0; }
+  .toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    font-size: 13px;
+  }
+  .toggle-row small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  .note {
+    font-size: 11.5px;
+    color: var(--dim);
+    line-height: 1.55;
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="header">
+    <div class="brand-wrap">
+      <div class="brand-orb">✦</div>
+      <div>
+        <div class="brand">헤이 AI</div>
+        <div class="subtitle">음성·텍스트 개인 AI 호출 런처</div>
+      </div>
+    </div>
+    <button class="icon-btn" id="openSettings" aria-label="설정 열기">⚙</button>
+  </header>
+
+  <section class="hero" id="hero">
+    <div class="mic-stage">
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <button class="mic" id="mic" aria-label="음성 호출 시작">🎙</button>
+    </div>
+
+    <div class="status" id="status">마이크를 누르거나 아래에 입력해 주세요</div>
+    <div class="heard" id="heard">예: “GPT 실행해”, “제미나이로 오늘 메뉴 추천해줘”</div>
+
+    <div class="wave" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+
+    <form class="cmd-form" id="cmdForm">
+      <input class="cmd-input" id="cmdInput" type="text" placeholder="예: 클로드 열어줘 / GPT로 번역해줘" autocomplete="off">
+      <button class="cmd-send" type="submit">실행</button>
+    </form>
+
+    <div class="hint-pills">
+      <button class="pill" type="button" data-cmd="GPT 실행해">“GPT 실행해”</button>
+      <button class="pill" type="button" data-cmd="제미나이 열어줘">“제미나이 열어줘”</button>
+      <button class="pill" type="button" data-cmd="클로드 열어줘">“클로드 열어줘”</button>
+      <button class="pill" type="button" data-cmd="피클 실행해">“피클 실행해”</button>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <div class="section-title">AI 바로 실행</div>
+    <button class="section-action" id="openAdd">+ AI 추가</button>
+  </div>
+  <div class="grid" id="aiGrid"></div>
+
+  <div class="section-head">
+    <div class="section-title">최근 호출 기록</div>
+    <button class="section-action" id="clearHistory">비우기</button>
+  </div>
+  <div id="recentWrap"></div>
+
+  <div class="note">
+    · <b>음성 호출</b>은 Chrome 등 지원 브라우저(HTTPS 주소)에서 동작합니다.<br>
+    · 질문까지 함께 말하거나 입력하면 질문을 <b>클립보드에 자동 복사</b>한 뒤 해당 AI를 열어 바로 붙여넣을 수 있어요.<br>
+    · 화면이 꺼진 상태의 상시 호출("헤이 AI")은 일반 웹앱만으로는 제한됩니다. Chrome 메뉴 → <b>홈 화면에 추가</b>로 앱처럼 바로 띄워 쓰세요.
+  </div>
+</main>
+
+<!-- Settings Sheet -->
+<div class="backdrop" id="settingsBackdrop">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet-head">
+      <div class="sheet-title" id="settingsTitle">설정 · 주소 관리</div>
+      <button class="icon-btn" id="closeSettings" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="toggle-row">
+      <div>
+        질문 자동 복사
+        <small>AI 이름 뒤에 말한 질문을 복사해 두고 바로 이동</small>
+      </div>
+      <input type="checkbox" id="optCopy" style="width:20px;height:20px;accent-color:#34d399;">
+    </div>
+    <div class="toggle-row">
+      <div>
+        음성 안내(읽어주기)
+        <small>실행할 AI 이름을 짧은 음성으로 확인</small>
+      </div>
+      <input type="checkbox" id="optSpeak" style="width:20px;height:20px;accent-color:#34d399;">
+    </div>
+
+    <div class="divider"></div>
+    <div id="urlFields"></div>
+
+    <div class="sheet-actions">
+      <button class="btn-soft" id="resetDefaults">기본값 복원</button>
+      <button class="btn-primary" id="saveSettings">저장</button>
+    </div>
+    <div class="note" style="margin-top:12px;">
+      모든 설정과 기록은 이 기기 브라우저(localStorage)에만 저장됩니다. 비밀번호나 API 키는 입력하지 마세요.
+    </div>
+  </div>
+</div>
+
+<!-- Add Custom AI Sheet -->
+<div class="backdrop" id="addBackdrop">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <div class="sheet-head">
+      <div class="sheet-title" id="addTitle">직접 AI 추가</div>
+      <button class="icon-btn" id="closeAdd" aria-label="닫기">✕</button>
+    </div>
+    <div class="field">
+      <label for="newName">이름</label>
+      <input id="newName" placeholder="예: Perplexity">
+    </div>
+    <div class="field">
+      <label for="newAlias">음성·텍스트 호출 키워드 (쉼표로 구분)</label>
+      <input id="newAlias" placeholder="예: 퍼플렉시티, perplexity, 검색">
+    </div>
+    <div class="field">
+      <label for="newUrl">실행 주소 (https://...)</label>
+      <input id="newUrl" placeholder="https://www.perplexity.ai/">
+    </div>
+    <div class="sheet-actions">
+      <button class="btn-soft" id="cancelAdd">취소</button>
+      <button class="btn-primary" id="confirmAdd">추가하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_AIS = [
+  { id: "gpt", name: "ChatGPT", desc: "GPT 실행", icon: "G", bg: "linear-gradient(135deg,#10b981,#059669)", url: "https://chatgpt.com/", aliases: ["gpt","chatgpt","챗지피티","챗gpt","지피티","쥐피티"] },
+  { id: "gemini", name: "Gemini", desc: "제미나이 실행", icon: "✦", bg: "linear-gradient(135deg,#38bdf8,#6366f1)", url: "https://gemini.google.com/app", aliases: ["gemini","제미나이","제미니","잼미니"] },
+  { id: "claude", name: "Claude", desc: "클로드 실행", icon: "C", bg: "linear-gradient(135deg,#fb923c,#e11d48)", url: "https://claude.ai/", aliases: ["claude","클로드","끌로드"] },
+  { id: "pickle", name: "Pickle AI", desc: "피클 앱 바로 열기", icon: "ㅇ", bg: "linear-gradient(135deg,#a78bfa,#7c3aed)", url: "intent://#Intent;package=com.pickle.client;S.browser_fallback_url=https%3A%2F%2Fpickle.com%2Fko;end", aliases: ["pickle","피클","워니"] },
+  { id: "muse", name: "Muse", desc: "주소 설정 필요", icon: "M", bg: "linear-gradient(135deg,#ec4899,#f43f5e)", url: "", aliases: ["muse","뮤즈"] }
+];
+
+const STORAGE_AIS = "hey_ai_list_v1";
+const STORAGE_HIST = "hey_ai_history_v1";
+const STORAGE_OPTS = "hey_ai_opts_v1";
+
+function loadAis() {
+  try {
+    const raw = localStorage.getItem(STORAGE_AIS);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length) return parsed;
+    }
+  } catch {}
+  return DEFAULT_AIS.map(x => ({ ...x, aliases: [...x.aliases] }));
+}
+function saveAis(list) { localStorage.setItem(STORAGE_AIS, JSON.stringify(list)); }
+
+function loadOpts() {
+  try {
+    const raw = localStorage.getItem(STORAGE_OPTS);
+    if (raw) return { copy: true, speak: true, ...JSON.parse(raw) };
+  } catch {}
+  return { copy: true, speak: true };
+}
+function saveOpts(o) { localStorage.setItem(STORAGE_OPTS, JSON.stringify(o)); }
+
+function loadHist() {
+  try {
+    const raw = localStorage.getItem(STORAGE_HIST);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return [];
+}
+function pushHist(aiName, rawCmd, prompt) {
+  const hist = loadHist();
+  const d = new Date();
+  const time = `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+  hist.unshift({ aiName, rawCmd, prompt, time });
+  localStorage.setItem(STORAGE_HIST, JSON.stringify(hist.slice(0, 8)));
+  renderHistory();
+}
+
+let ais = loadAis();
+let opts = loadOpts();
+let recognition = null;
+let isListening = false;
+
+const hero = document.getElementById("hero");
+const micBtn = document.getElementById("mic");
+const statusEl = document.getElementById("status");
+const heardEl = document.getElementById("heard");
+const aiGrid = document.getElementById("aiGrid");
+const recentWrap = document.getElementById("recentWrap");
+const toastEl = document.getElementById("toast");
+let toastTimer = null;
+
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+}
+
+function speak(text) {
+  if (!opts.speak || !("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ko-KR";
+    u.rate = 1.08;
+    window.speechSynthesis.speak(u);
+  } catch {}
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+function isValidUrl(u) {
+  return /^(https?|intent|pickle):\/\//i.test(String(u || "").trim());
+}
+
+function renderGrid() {
+  aiGrid.innerHTML = ais.map(a => {
+    const ready = isValidUrl(a.url);
+    const shortUrl = /^intent:/i.test(a.url || "") ? "앱 바로 열기" : (a.url || "").replace(/^https?:\/\//,"").split("/")[0];
+    return `
+      <button class="ai-card" data-id="${esc(a.id)}">
+        <div class="ai-top">
+          <div class="ai-badge" style="background:${esc(a.bg)}">${esc(a.icon || a.name[0] || "A")}</div>
+          <span class="ai-state ${ready ? "" : "unset"}">${ready ? "바로 열기" : "주소 설정"}</span>
+        </div>
+        <div>
+          <div class="ai-name">${esc(a.name)}</div>
+          <div class="ai-desc">${esc(ready ? (a.desc && a.desc !== "주소 설정 필요" ? a.desc : shortUrl) : "설정에서 주소 입력")}</div>
+        </div>
+      </button>
+    `;
+  }).join("");
+
+  aiGrid.querySelectorAll(".ai-card").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = ais.find(x => x.id === btn.dataset.id);
+      if (target) launchAi(target, target.name, "");
+    });
+  });
+}
+
+function renderHistory() {
+  const hist = loadHist();
+  if (!hist.length) {
+    recentWrap.innerHTML = `<div class="empty">아직 호출 기록이 없어요. 위에서 음성이나 텍스트로 불러 보세요.</div>`;
+    return;
+  }
+  recentWrap.innerHTML = `<div class="recent-list">${hist.map((h, i) => `
+    <div class="recent-item" data-idx="${i}">
+      <div class="recent-text"><b>${esc(h.aiName)}</b> · ${esc(h.prompt || h.rawCmd)}</div>
+      <div class="recent-meta">${esc(h.time)}</div>
+    </div>
+  `).join("")}</div>`;
+
+  recentWrap.querySelectorAll(".recent-item").forEach(el => {
+    el.addEventListener("click", () => {
+      const item = hist[Number(el.dataset.idx)];
+      if (item) handleCommand(item.rawCmd);
+    });
+  });
+}
+
+function parseCommand(text) {
+  const raw = String(text || "").trim();
+  const low = raw.toLowerCase();
+  const compact = low.replace(/\s+/g, "");
+
+  for (const a of ais) {
+    const keys = [a.name.toLowerCase(), ...(a.aliases || []).map(k => String(k).toLowerCase())];
+    for (const k of keys) {
+      const kc = k.replace(/\s+/g, "");
+      if (!kc) continue;
+      if (compact.includes(kc)) {
+        // Extract trailing question/prompt after the AI name and common particles/verbs
+        const escaped = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        let prompt = raw.replace(new RegExp(escaped, "i"), "").trim();
+        prompt = prompt.replace(/^(한테|에게|로|으로|야|아)?\s*(실행해|실행|열어줘|열어|켜줘|켜|불러줘|부르기)?\s*/, "").trim();
+        prompt = prompt.replace(/\s*(실행해줘|실행해|열어줘|열어|켜줘|켜)\s*$/i, "").trim();
+        return { ai: a, prompt };
+      }
+    }
+  }
+  return { ai: null, prompt: "" };
+}
+
+async function launchAi(ai, rawCmd, prompt) {
+  if (!isValidUrl(ai.url)) {
+    statusEl.textContent = `${ai.name} 주소가 아직 설정되지 않았어요.`;
+    heardEl.textContent = "오른쪽 위 ⚙ 설정에서 주소를 입력해 주세요.";
+    toast(`${ai.name} 주소를 먼저 설정해 주세요`);
+    openSettingsSheet();
+    return;
+  }
+
+  let copied = false;
+  if (opts.copy && prompt && navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(prompt);
+      copied = true;
+    } catch {}
+  }
+
+  pushHist(ai.name, rawCmd, prompt);
+  statusEl.textContent = `${ai.name} 실행 중…`;
+  heardEl.textContent = copied ? `질문 복사됨: “${prompt}” (열리면 붙여넣기)` : `“${rawCmd}”`;
+  toast(copied ? `${ai.name} 열기 · 질문 복사 완료` : `${ai.name} 실행 중`);
+  speak(`${ai.name} 열게요`);
+
+  const targetUrl = ai.url.trim();
+  setTimeout(() => {
+    if (/^(intent|pickle):/i.test(targetUrl)) {
+      window.location.href = targetUrl;
+    } else {
+      window.open(targetUrl, "_blank", "noopener") || (window.location.href = targetUrl);
+    }
+  }, copied ? 450 : 280);
+}
+
+function handleCommand(text) {
+  const raw = String(text || "").trim();
+  if (!raw) return;
+  heardEl.textContent = `인식: “${raw}”`;
+  const { ai, prompt } = parseCommand(raw);
+  if (ai) {
+    launchAi(ai, raw, prompt);
+  } else {
+    statusEl.textContent = "어느 AI를 열지 못 찾았어요";
+    heardEl.textContent = `등록된 이름: ${ais.map(a => a.name).join(", ")}`;
+    toast("AI 이름을 함께 말하거나 입력해 주세요");
+  }
+}
+
+// Voice Recognition
+function stopListening() {
+  if (recognition) {
+    try { recognition.stop(); } catch {}
+  }
+  isListening = false;
+  hero.classList.remove("listening");
+}
+
+function toggleListening() {
+  if (isListening) {
+    stopListening();
+    statusEl.textContent = "듣기를 멈췄어요";
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    statusEl.textContent = "이 브라우저는 음성 인식을 지원하지 않아요";
+    heardEl.textContent = "Chrome에서 HTTPS 주소로 열어 주세요. 아래 텍스트 입력은 바로 쓸 수 있어요.";
+    toast("Chrome 브라우저를 권장해요");
+    return;
+  }
+  recognition = new SR();
+  recognition.lang = "ko-KR";
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+
+  let finalText = "";
+  recognition.onstart = () => {
+    isListening = true;
+    hero.classList.add("listening");
+    statusEl.textContent = "듣고 있어요… AI 이름을 말씀하세요";
+    heardEl.textContent = "예: “GPT 실행해”, “클로드로 요약해줘”";
+  };
+  recognition.onresult = (e) => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) finalText += t;
+      else interim += t;
+    }
+    heardEl.textContent = `인식 중: “${(finalText + interim).trim()}”`;
+    if (finalText.trim()) {
+      const spoken = finalText.trim();
+      finalText = "";
+      stopListening();
+      handleCommand(spoken);
+    }
+  };
+  recognition.onerror = (e) => {
+    stopListening();
+    const map = {
+      "not-allowed": "마이크 권한이 차단돼 있어요. 브라우저 설정에서 허용해 주세요.",
+      "no-speech": "음성이 들리지 않았어요. 다시 눌러 말씀해 주세요.",
+      "network": "네트워크 연결을 확인해 주세요."
+    };
+    statusEl.textContent = map[e.error] || `음성 인식 오류 (${e.error})`;
+  };
+  recognition.onend = () => {
+    isListening = false;
+    hero.classList.remove("listening");
+  };
+  try { recognition.start(); } catch { stopListening(); }
+}
+
+micBtn.addEventListener("click", toggleListening);
+
+document.getElementById("cmdForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const inp = document.getElementById("cmdInput");
+  const val = inp.value.trim();
+  if (!val) return;
+  handleCommand(val);
+  inp.value = "";
+});
+
+document.querySelectorAll(".pill").forEach(p => {
+  p.addEventListener("click", () => handleCommand(p.dataset.cmd));
+});
+
+document.getElementById("clearHistory").addEventListener("click", () => {
+  localStorage.removeItem(STORAGE_HIST);
+  renderHistory();
+  toast("호출 기록을 비웠어요");
+});
+
+// Settings Sheet
+const settingsBackdrop = document.getElementById("settingsBackdrop");
+const urlFields = document.getElementById("urlFields");
+const optCopy = document.getElementById("optCopy");
+const optSpeak = document.getElementById("optSpeak");
+
+function openSettingsSheet() {
+  optCopy.checked = opts.copy;
+  optSpeak.checked = opts.speak;
+  urlFields.innerHTML = ais.map((a, idx) => `
+    <div class="field">
+      <label for="url_${idx}">${esc(a.name)} 실행 주소</label>
+      <input id="url_${idx}" data-idx="${idx}" value="${esc(a.url || "")}" placeholder="https://...">
+    </div>
+  `).join("");
+  settingsBackdrop.classList.add("open");
+}
+function closeSettingsSheet() { settingsBackdrop.classList.remove("open"); }
+
+document.getElementById("openSettings").addEventListener("click", openSettingsSheet);
+document.getElementById("closeSettings").addEventListener("click", closeSettingsSheet);
+settingsBackdrop.addEventListener("click", (e) => { if (e.target === settingsBackdrop) closeSettingsSheet(); });
+
+document.getElementById("saveSettings").addEventListener("click", () => {
+  opts = { copy: optCopy.checked, speak: optSpeak.checked };
+  saveOpts(opts);
+  urlFields.querySelectorAll("input[data-idx]").forEach(inp => {
+    const i = Number(inp.dataset.idx);
+    ais[i].url = inp.value.trim();
+  });
+  saveAis(ais);
+  renderGrid();
+  closeSettingsSheet();
+  toast("설정을 저장했어요");
+});
+
+document.getElementById("resetDefaults").addEventListener("click", () => {
+  ais = DEFAULT_AIS.map(x => ({ ...x, aliases: [...x.aliases] }));
+  saveAis(ais);
+  renderGrid();
+  openSettingsSheet();
+  toast("기본 목록으로 복원했어요");
+});
+
+// Add Custom AI Sheet
+const addBackdrop = document.getElementById("addBackdrop");
+function openAddSheet() { addBackdrop.classList.add("open"); }
+function closeAddSheet() { addBackdrop.classList.remove("open"); }
+document.getElementById("openAdd").addEventListener("click", openAddSheet);
+document.getElementById("closeAdd").addEventListener("click", closeAddSheet);
+document.getElementById("cancelAdd").addEventListener("click", closeAddSheet);
+addBackdrop.addEventListener("click", (e) => { if (e.target === addBackdrop) closeAddSheet(); });
+
+document.getElementById("confirmAdd").addEventListener("click", () => {
+  const name = document.getElementById("newName").value.trim();
+  const aliasRaw = document.getElementById("newAlias").value.trim();
+  const url = document.getElementById("newUrl").value.trim();
+  if (!name || !isValidUrl(url)) {
+    toast("이름과 https:// (또는 intent://) 주소를 입력해 주세요");
+    return;
+  }
+  const aliases = aliasRaw ? aliasRaw.split(",").map(s => s.trim()).filter(Boolean) : [name.toLowerCase()];
+  ais.push({
+    id: "custom_" + Date.now(),
+    name,
+    desc: url.replace(/^https?:\/\//, "").split("/")[0],
+    icon: name[0].toUpperCase(),
+    bg: "linear-gradient(135deg,#06b6d4,#3b82f6)",
+    url,
+    aliases
+  });
+  saveAis(ais);
+  renderGrid();
+  document.getElementById("newName").value = "";
+  document.getElementById("newAlias").value = "";
+  document.getElementById("newUrl").value = "";
+  closeAddSheet();
+  toast(`${name} 추가 완료!`);
+});
+
+renderGrid();
+renderHistory();
+</script>
+</body>
+</html>
