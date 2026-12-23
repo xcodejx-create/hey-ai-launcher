@@ -671,7 +671,7 @@ const DEFAULT_AIS = [
   { id: "gemini", name: "Gemini", desc: "제미나이 실행", icon: "✦", bg: "linear-gradient(135deg,#38bdf8,#6366f1)", url: "https://gemini.google.com/app", aliases: ["gemini","제미나이","제미니","잼미니"] },
   { id: "claude", name: "Claude", desc: "클로드 실행", icon: "C", bg: "linear-gradient(135deg,#fb923c,#e11d48)", url: "https://claude.ai/", aliases: ["claude","클로드","끌로드"] },
   { id: "pickle", name: "Pickle AI", desc: "피클 앱 바로 열기", icon: "ㅇ", bg: "linear-gradient(135deg,#a78bfa,#7c3aed)", url: "intent://#Intent;scheme=pickle;package=com.pickle.client;end", aliases: ["pickle","피클","워니"] },
-  { id: "muse", name: "Muse", desc: "주소 설정 필요", icon: "M", bg: "linear-gradient(135deg,#ec4899,#f43f5e)", url: "", aliases: ["muse","뮤즈"] }
+  { id: "muse", name: "Muse", desc: "뮤즈 앱 바로 열기", icon: "M", bg: "linear-gradient(135deg,#ec4899,#f43f5e)", url: "intent://#Intent;package=com.facebook.aura;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;S.browser_fallback_url=https%3A%2F%2Fmuse.ai;end", aliases: ["muse","뮤즈","포근이"] }
 ];
 
 const STORAGE_AIS = "hey_ai_list_v1";
@@ -724,6 +724,20 @@ let ais = loadAis();
     p.desc = "피클 앱 바로 열기";
     saveAis(ais);
   }
+})();
+(function migrateMuseUrl() {
+  const m = ais.find(a => a.id === "muse");
+  let changed = false;
+  if (m && (!m.url || /^https?:\/\/(www\.)?muse\.ai\/?$/i.test(m.url.trim()))) {
+    m.url = "intent://#Intent;package=com.facebook.aura;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;S.browser_fallback_url=https%3A%2F%2Fmuse.ai;end";
+    m.desc = "뮤즈 앱 바로 열기";
+    changed = true;
+  }
+  if (m && Array.isArray(m.aliases) && !m.aliases.includes("포근이")) {
+    m.aliases.push("포근이");
+    changed = true;
+  }
+  if (changed) saveAis(ais);
 })();
 let opts = loadOpts();
 let recognition = null;
