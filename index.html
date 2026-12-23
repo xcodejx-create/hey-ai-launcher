@@ -668,7 +668,7 @@
 <script>
 const DEFAULT_AIS = [
   { id: "gpt", name: "ChatGPT", desc: "GPT 실행", icon: "G", bg: "linear-gradient(135deg,#10b981,#059669)", url: "https://chatgpt.com/", aliases: ["gpt","chatgpt","챗지피티","챗gpt","지피티","쥐피티"] },
-  { id: "gemini", name: "Gemini", desc: "제미나이 앱 바로 열기", icon: "✦", bg: "linear-gradient(135deg,#38bdf8,#6366f1)", url: "intent://gemini.google.com/app#Intent;scheme=https;package=com.google.android.apps.bard;S.browser_fallback_url=https%3A%2F%2Fgemini.google.com%2Fapp;end", aliases: ["gemini","제미나이","제미니","잼미니"] },
+  { id: "gemini", name: "Gemini", desc: "제미나이 앱 바로 열기", icon: "✦", bg: "linear-gradient(135deg,#38bdf8,#6366f1)", url: "intent://#Intent;package=com.google.android.apps.bard;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;S.browser_fallback_url=https%3A%2F%2Fgemini.google.com%2Fapp;end", aliases: ["gemini","제미나이","제미니","잼미니"] },
   { id: "claude", name: "Claude", desc: "클로드 실행", icon: "C", bg: "linear-gradient(135deg,#fb923c,#e11d48)", url: "https://claude.ai/", aliases: ["claude","클로드","끌로드"] },
   { id: "pickle", name: "Pickle AI", desc: "피클 앱 바로 열기", icon: "ㅇ", bg: "linear-gradient(135deg,#a78bfa,#7c3aed)", url: "intent://#Intent;scheme=pickle;package=com.pickle.client;end", aliases: ["pickle","피클","워니"] },
   { id: "muse", name: "Muse", desc: "뮤즈 앱 바로 열기", icon: "M", bg: "linear-gradient(135deg,#ec4899,#f43f5e)", url: "intent://#Intent;package=com.facebook.aura;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;S.browser_fallback_url=https%3A%2F%2Fmuse.ai;end", aliases: ["muse","뮤즈","포근이"] }
@@ -727,8 +727,9 @@ let ais = loadAis();
 })();
 (function migrateGeminiUrl() {
   const g = ais.find(a => a.id === "gemini");
-  if (g && (!g.url || /^https?:\/\/gemini\.google\.com/i.test(g.url.trim()))) {
-    g.url = "intent://gemini.google.com/app#Intent;scheme=https;package=com.google.android.apps.bard;S.browser_fallback_url=https%3A%2F%2Fgemini.google.com%2Fapp;end";
+  const target = "intent://#Intent;package=com.google.android.apps.bard;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;S.browser_fallback_url=https%3A%2F%2Fgemini.google.com%2Fapp;end";
+  if (g && (!g.url || /^https?:\/\/gemini\.google\.com/i.test(g.url.trim()) || /^intent:\/\/gemini\.google\.com/i.test(g.url.trim()))) {
+    g.url = target;
     g.desc = "제미나이 앱 바로 열기";
     saveAis(ais);
   }
