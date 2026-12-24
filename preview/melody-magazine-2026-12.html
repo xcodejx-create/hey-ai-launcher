@@ -94,9 +94,9 @@ body.panning #stage{transition:none}
   position:relative; height:100%; min-width:0;
   display:flex; align-items:center; justify-content:center;
 }
-.spread[data-layout="spread"] .frame{flex:1 1 0}
-.spread[data-layout="spread"][data-count="1"] .frame{flex:0 1 48.2%}
-.spread[data-layout="single"] .frame{flex:0 1 100%}
+.spread[data-layout="spread"] .frame{flex:0 1 auto;max-width:50%}
+.spread[data-layout="spread"][data-count="1"] .frame{flex:0 1 auto;max-width:48.2%}
+.spread[data-layout="single"] .frame{flex:0 1 auto;max-width:100%}
 .page-img{
   display:block; max-width:100%; max-height:100%; width:auto; height:auto;
   aspect-ratio:1812 / 2560;
@@ -334,6 +334,7 @@ body.drawer-open #drawer{transform:none;visibility:visible}
 .search-wrap svg{width:17px;height:17px;color:var(--ink-3);flex:none}
 #search{flex:1;min-width:0;background:transparent;border:none;outline:none;font-size:14.5px;letter-spacing:.01em}
 #search::placeholder{color:var(--ink-3)}
+#search::-webkit-search-cancel-button,#search::-webkit-search-decoration{-webkit-appearance:none;display:none}
 #searchClear{width:24px;height:24px;border-radius:50%;display:none;place-items:center;color:var(--ink-2);font-size:12px;flex:none}
 #searchClear.show{display:grid}
 #searchClear:hover{background:var(--hover)}
@@ -529,7 +530,7 @@ body.drawer-open #drawer{transform:none;visibility:visible}
     <section id="tabIndex" class="tabpane active" role="tabpanel">
       <div class="search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
-        <input id="search" type="search" placeholder="모델 · 브랜드 검색 (예: 김예린, 닥터)" autocomplete="off" enterkeyhint="search" aria-label="모델·브랜드 검색">
+        <input id="search" type="text" role="searchbox" placeholder="모델 · 브랜드 검색 (예: 김예린, 닥터)" autocomplete="off" autocapitalize="off" enterkeyhint="search" aria-label="모델·브랜드 검색">
         <button id="searchClear" type="button" aria-label="검색어 지우기">✕</button>
       </div>
       <div class="chips" id="chips">
@@ -547,7 +548,7 @@ body.drawer-open #drawer{transform:none;visibility:visible}
       <div class="thumb-grid" id="thumbGrid"></div>
     </section>
   </div>
-  <div class="drawer-foot"><b>← →</b> 이동 · <b>F</b> 전체화면 · <b>S</b> 1/2쪽 · <b>G</b> 목차</div>
+  <div class="drawer-foot"><b>← →</b> 이동 · <b>F</b> 전체화면 · <b>S</b> 1/2쪽 · <b>G</b> 목차 · <b>V</b> 썸네일</div>
 </aside>
 
 <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;background:#0d0d0f;color:#f1ede6;z-index:99">이 뷰어를 사용하려면 JavaScript가 필요합니다.</p></noscript>
@@ -871,7 +872,8 @@ function updateUI(){
   el.scrub.style.setProperty('--fill', fill);
   if (document.activeElement !== el.pageInput) el.pageInput.value = String(state.page);
   var sec = sectionByPage[pages[0]];
-  el.sectionType.textContent = sec ? sec.type : '';
+  el.sectionType.textContent = sec && sec.type !== sec.name ? sec.type : '';
+  el.sectionType.style.display = (sec && sec.type !== sec.name) ? '' : 'none';
   el.sectionName.textContent = sec ? sec.name : '';
   el.btnSpread.classList.toggle('on', isSpread());
   el.btnSpread.setAttribute('aria-pressed', String(isSpread()));
@@ -1157,6 +1159,9 @@ window.addEventListener('keydown', function(e){
     case 'g': case 'G':
       if (drawerOpen) closeDrawer(); else openDrawer('index');
       e.preventDefault(); break;
+    case 'v': case 'V':
+      if (drawerOpen && currentTab === 'thumbs') closeDrawer(); else openDrawer('thumbs');
+      e.preventDefault(); break;
     case 'Escape':
       if (drawerOpen) closeDrawer();
       else if (state.zoom > 1.001) resetZoom();
@@ -1241,7 +1246,7 @@ function wakeUI(){
     var ae = document.activeElement;
     if (ae && ae.tagName === 'INPUT') return;
     document.body.classList.add('ui-hidden');
-  }, 3600);
+  }, 4200);
 }
 el.viewer.addEventListener('mousemove', function(){
   var now = Date.now();
@@ -1250,9 +1255,10 @@ el.viewer.addEventListener('mousemove', function(){
 ['pointerdown', 'touchstart'].forEach(function(ev){
   window.addEventListener(ev, function(){ wakeUI(); }, { passive: true });
 });
-el.topbarHover = null;
-$('topbar').addEventListener('mouseenter', wakeUI);
-$('bottombar').addEventListener('mouseenter', wakeUI);
+['topbar', 'bottombar'].forEach(function(id){
+  $(id).addEventListener('mouseenter', wakeUI);
+  $(id).addEventListener('mousemove', wakeUI);
+});
 
 var hintDismissed = false;
 function dismissHint(){
@@ -1513,6 +1519,7 @@ else if (mqDesktop.addListener) mqDesktop.addListener(onMqChange);
   currentPages = viewPages(state.page);
   render(0);
   updateUI();
+  writeHash();
   schedulePreload();
   wakeUI();
 })();
