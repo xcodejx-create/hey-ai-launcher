@@ -1138,7 +1138,9 @@ el.viewer.addEventListener('touchend', function(e){
 window.addEventListener('keydown', function(e){
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   var tag = (e.target && e.target.tagName || '').toLowerCase();
-  var typing = tag === 'input' || tag === 'textarea' || (e.target && e.target.isContentEditable);
+  var ttype = (e.target && e.target.type) ? String(e.target.type) : '';
+  var isText = tag === 'input' && ttype !== 'range' && ttype !== 'checkbox' && ttype !== 'radio' && ttype !== 'button';
+  var typing = isText || tag === 'textarea' || (e.target && e.target.isContentEditable);
   if (typing){
     if (e.key === 'Escape'){
       if (e.target === el.search && drawerOpen) closeDrawer();
