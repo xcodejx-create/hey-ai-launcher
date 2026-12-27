@@ -429,8 +429,8 @@ body.drawer-open #drawer{transform:none;visibility:visible}
 
 /* ---------- video sample pages (magvid/v01..v10) ---------- */
 .spread[data-layout="single"] .frame.video-frame{flex:1 1 100%;max-width:100%;width:100%;height:100%}
-.spread[data-layout="spread"] .frame.video-frame{flex:1 1 50%;max-width:50%;height:100%}
-.spread[data-layout="spread"][data-count="1"] .frame.video-frame{flex:1 1 48.2%;max-width:48.2%}
+.spread[data-layout="spread"] .frame.video-frame{flex:0 1 auto;max-width:50%;height:100%;aspect-ratio:1812 / 2560}
+.spread[data-layout="spread"][data-count="1"] .frame.video-frame{flex:0 1 auto;max-width:48.2%}
 .frame.video-frame .frame-loader{display:none}
 .page-video{
   display:block;width:100%;height:100%;
